@@ -1,0 +1,142 @@
+<div class="page-container">
+  <a routerLink="/employees" class="back-link">← Back to Employees</a>
+
+  @if (loading) {
+    <div class="card loading-box">
+      <div class="spinner"></div>
+      Loading employee profile & tasks...
+    </div>
+  } @else if (errorMessage) {
+    <div class="alert-error">
+      <span>{{ errorMessage }}</span>
+      <button type="button" class="btn btn-outline" (click)="loadDetail()">Retry</button>
+    </div>
+  } @else if (detail) {
+    <div class="card profile-card">
+      <div class="profile-main">
+        <div class="profile-avatar">{{ detail.employee.avatarInitials }}</div>
+        <div>
+          <div class="name-row">
+            <h1>{{ detail.employee.name }}</h1>
+            <span class="badge" [class]="detail.employee.status === 'Active' ? 'badge-active' : 'badge-leave'">
+              {{ detail.employee.status }}
+            </span>
+          </div>
+          <p class="role-line">{{ detail.employee.role }} · {{ detail.employee.department }}</p>
+          <div class="contact-row">
+            <span>{{ detail.employee.email }}</span>
+            <span>·</span>
+            <span>{{ detail.employee.phone }}</span>
+            <span>·</span>
+            <span>{{ detail.employee.location }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="mini-stats">
+        <div class="stat-pill">
+          <span class="stat-num text-success">{{ detail.completedCount }}</span>
+          <span class="stat-lbl">Completed</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-num text-info">{{ detail.inProgressCount }}</span>
+          <span class="stat-lbl">In Progress</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-num text-warning">{{ detail.pendingCount }}</span>
+          <span class="stat-lbl">Pending</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="detail-grid">
+      <section class="card tasks-card">
+        <h2>Assigned Tasks ({{ detail.tasks.length }})</h2>
+
+        @if (detail.tasks.length === 0) {
+          <p class="empty-msg">No tasks assigned yet. Add one from the form on the right.</p>
+        } @else {
+          <div class="task-list">
+            @for (task of detail.tasks; track task.id) {
+              <div class="task-item">
+                <div class="task-top">
+                  <h3>{{ task.title }}</h3>
+                  <div class="task-badges">
+                    <span class="badge" [class]="'badge-' + task.priority.toLowerCase()">
+                      {{ task.priority }}
+                    </span>
+                    <span class="badge" [class]="getStatusClass(task.status)">
+                      {{ task.status }}
+                    </span>
+                  </div>
+                </div>
+
+                @if (task.description) {
+                  <p class="task-desc">{{ task.description }}</p>
+                }
+
+                <div class="task-bottom">
+                  <span class="due-text">Due: {{ task.dueDate }}</span>
+                  <div class="status-control">
+                    <label [for]="'status-' + task.id">Update Status:</label>
+                    <select
+                      [id]="'status-' + task.id"
+                      [ngModel]="task.status"
+                      (ngModelChange)="onStatusChange(task.id, $event)"
+                      [disabled]="updatingTaskId === task.id"
+                    >
+                      <option value="Pending">Pending</option>
+                      <option value="In Progress">In Progress</option>
+                      <option value="Completed">Completed</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+            }
+          </div>
+        }
+      </section>
+
+      <section class="card form-card">
+        <h2>Assign New Task</h2>
+        <p class="form-sub">Creates a new task via <code>POST /api/tasks</code></p>
+
+        @if (taskFormError) {
+          <div class="alert-error" style="margin-bottom: 12px;">{{ taskFormError }}</div>
+        }
+
+        <form (ngSubmit)="addTask()" class="task-form">
+          <div class="field">
+            <label for="title">Task Title *</label>
+            <input id="title" name="title" type="text" [(ngModel)]="newTitle" placeholder="e.g., Prepare API Docs" required />
+          </div>
+
+          <div class="field">
+            <label for="desc">Description</label>
+            <textarea id="desc" name="desc" rows="3" [(ngModel)]="newDescription" placeholder="Short task summary..."></textarea>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="priority">Priority</label>
+              <select id="priority" name="priority" [(ngModel)]="newPriority">
+                <option value="Low">Low</option>
+                <option value="Medium">Medium</option>
+                <option value="High">High</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="due">Due Date</label>
+              <input id="due" name="due" type="date" [(ngModel)]="newDueDate" />
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary" [disabled]="creatingTask">
+            {{ creatingTask ? 'Assigning...' : '+ Assign Task' }}
+          </button>
+        </form>
+      </section>
+    </div>
+  }
+</div>

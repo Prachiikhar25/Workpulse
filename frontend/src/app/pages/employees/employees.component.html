@@ -1,0 +1,75 @@
+<div class="page-container">
+  <div class="page-header">
+    <div>
+      <h1>Employee Directory</h1>
+      <p class="subtitle">Search or filter team members and click any profile to view or assign tasks</p>
+    </div>
+  </div>
+
+  <div class="card filter-bar">
+    <input
+      type="text"
+      [(ngModel)]="searchTerm"
+      (keyup.enter)="fetchEmployees()"
+      placeholder="Search by name, role, email, or city..."
+      class="search-input"
+    />
+
+    <select [(ngModel)]="selectedDepartment" (change)="fetchEmployees()" class="dept-select">
+      @for (dept of departments; track dept) {
+        <option [value]="dept">{{ dept === 'All' ? 'All Departments' : dept }}</option>
+      }
+    </select>
+
+    <button type="button" class="btn btn-primary" (click)="fetchEmployees()">Search</button>
+    @if (searchTerm || selectedDepartment !== 'All') {
+      <button type="button" class="btn btn-outline" (click)="resetFilters()">Reset</button>
+    }
+  </div>
+
+  @if (loading) {
+    <div class="card loading-box">
+      <div class="spinner"></div>
+      Loading employees from API...
+    </div>
+  } @else if (errorMessage) {
+    <div class="alert-error">
+      <span>{{ errorMessage }}</span>
+      <button type="button" class="btn btn-outline" (click)="fetchEmployees()">Retry</button>
+    </div>
+  } @else if (employees.length === 0) {
+    <div class="card empty-box">
+      <p>No employees matched your filter criteria.</p>
+      <button type="button" class="btn btn-outline" (click)="resetFilters()">Show All Employees</button>
+    </div>
+  } @else {
+    <div class="emp-grid">
+      @for (emp of employees; track emp.id) {
+        <div class="card emp-card">
+          <div class="emp-top">
+            <div class="avatar">{{ emp.avatarInitials }}</div>
+            <div class="emp-title-wrap">
+              <h3>{{ emp.name }}</h3>
+              <span class="emp-role">{{ emp.role }}</span>
+            </div>
+            <span class="badge" [class]="emp.status === 'Active' ? 'badge-active' : 'badge-leave'">
+              {{ emp.status }}
+            </span>
+          </div>
+
+          <div class="emp-meta">
+            <div><strong>Department:</strong> {{ emp.department }}</div>
+            <div><strong>Email:</strong> {{ emp.email }}</div>
+            <div><strong>Location:</strong> {{ emp.location }}</div>
+          </div>
+
+          <div class="emp-footer">
+            <a [routerLink]="['/employees', emp.id]" class="btn btn-outline full-btn">
+              View Profile & Tasks →
+            </a>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>

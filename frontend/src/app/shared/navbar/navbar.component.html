@@ -1,0 +1,26 @@
+@if (currentUser$ | async; as user) {
+  <header class="navbar">
+    <div class="navbar-inner">
+      <div class="brand-group">
+        <a routerLink="/dashboard" class="brand">
+          <span class="brand-icon">WP</span>
+          <span class="brand-text">WorkPulse</span>
+        </a>
+        <nav class="nav-links">
+          <a routerLink="/dashboard" routerLinkActive="active" class="nav-link">Dashboard</a>
+          <a routerLink="/employees" routerLinkActive="active" class="nav-link">Employees</a>
+        </nav>
+      </div>
+
+      <div class="user-group">
+        <div class="user-meta">
+          <span class="user-name">{{ user.name }}</span>
+          <span class="user-role">{{ user.role }}</span>
+        </div>
+        <button type="button" class="btn btn-outline logout-btn" (click)="logout()">
+          Logout
+        </button>
+      </div>
+    </div>
+  </header>
+}

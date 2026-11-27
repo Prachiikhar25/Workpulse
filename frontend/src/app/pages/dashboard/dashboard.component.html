@@ -1,0 +1,117 @@
+<div class="page-container">
+  <div class="page-header">
+    <div>
+      @if (currentUser$ | async; as user) {
+        <h1>Welcome back, {{ user.name }}</h1>
+      } @else {
+        <h1>Operations Dashboard</h1>
+      }
+      <p class="subtitle">Live team capacity and task progress fetched from .NET Web API</p>
+    </div>
+    <a routerLink="/employees" class="btn btn-primary">View All Employees</a>
+  </div>
+
+  @if (loading) {
+    <div class="card loading-box">
+      <div class="spinner"></div>
+      Fetching dashboard metrics from API...
+    </div>
+  } @else if (errorMessage) {
+    <div class="alert-error">
+      <span>{{ errorMessage }}</span>
+      <button type="button" class="btn btn-outline" (click)="loadDashboard()">Retry</button>
+    </div>
+  } @else if (summary) {
+    <div class="kpi-grid">
+      <div class="card kpi-card">
+        <span class="kpi-label">Total Employees</span>
+        <span class="kpi-value">{{ summary.totalEmployees }}</span>
+        <span class="kpi-sub">{{ summary.activeEmployees }} currently active</span>
+      </div>
+
+      <div class="card kpi-card">
+        <span class="kpi-label">Total Tasks</span>
+        <span class="kpi-value">{{ summary.totalTasks }}</span>
+        <span class="kpi-sub">Across all departments</span>
+      </div>
+
+      <div class="card kpi-card">
+        <span class="kpi-label">Completed Tasks</span>
+        <span class="kpi-value text-success">{{ summary.completedTasks }}</span>
+        <span class="kpi-sub">{{ summary.completionRate }}% completion rate</span>
+      </div>
+
+      <div class="card kpi-card">
+        <span class="kpi-label">Active / Pending</span>
+        <span class="kpi-value text-warning">{{ summary.inProgressTasks + summary.pendingTasks }}</span>
+        <span class="kpi-sub">{{ summary.inProgressTasks }} in progress · {{ summary.pendingTasks }} pending</span>
+      </div>
+    </div>
+
+    <div class="content-grid">
+      <section class="card section-card">
+        <div class="section-header">
+          <h2>Recent Tasks</h2>
+          <a routerLink="/employees" class="link-small">Manage by Employee →</a>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Task</th>
+                <th>Assigned To</th>
+                <th>Priority</th>
+                <th>Status</th>
+                <th>Due Date</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (task of summary.recentTasks; track task.id) {
+                <tr>
+                  <td class="task-title">{{ task.title }}</td>
+                  <td>
+                    <a [routerLink]="['/employees', task.employeeId]" class="emp-link">
+                      {{ task.employeeName }}
+                    </a>
+                  </td>
+                  <td>
+                    <span class="badge" [class]="'badge-' + task.priority.toLowerCase()">
+                      {{ task.priority }}
+                    </span>
+                  </td>
+                  <td>
+                    <span class="badge" [class]="getStatusClass(task.status)">
+                      {{ task.status }}
+                    </span>
+                  </td>
+                  <td class="muted">{{ task.dueDate }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card section-card">
+        <div class="section-header">
+          <h2>Department Headcount</h2>
+        </div>
+
+        <div class="dept-list">
+          @for (dept of summary.departmentBreakdown; track dept.department) {
+            <div class="dept-item">
+              <div class="dept-row">
+                <span class="dept-name">{{ dept.department }}</span>
+                <span class="dept-count">{{ dept.count }} members</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" [style.width.%]="getDeptPercent(dept.count)"></div>
+              </div>
+            </div>
+          }
+        </div>
+      </section>
+    </div>
+  }
+</div>
