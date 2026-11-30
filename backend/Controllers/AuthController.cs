@@ -14,7 +14,7 @@ public class AuthController(AuthService authService) : ControllerBase
         var result = authService.Authenticate(request);
         if (result is null)
         {
-            return Unauthorized(new { message = "Invalid email or password. Try admin@company.com / Admin@123" });
+            return Unauthorized(new { message = "Invalid email or password." });
         }
 
         return Ok(result);

@@ -10,12 +10,15 @@ builder.Services.AddOpenApi();
 builder.Services.AddSingleton<AuthService>();
 builder.Services.AddSingleton<PortalDataService>();
 
-// Enable CORS so Angular frontend (http://localhost:4200) can call this API.
+// Enable CORS for configured frontend origins (defaults to local Angular dev server).
+var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
+    ?? ["http://localhost:4200", "http://127.0.0.1:4200"];
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AngularFrontend", policy =>
     {
-        policy.WithOrigins("http://localhost:4200", "http://127.0.0.1:4200")
+        policy.WithOrigins(allowedOrigins)
               .AllowAnyHeader()
               .AllowAnyMethod();
     });
@@ -41,6 +44,7 @@ app.MapGet("/", () => Results.Ok(new
         "GET  /api/dashboard",
         "GET  /api/employees?search=&department=",
         "GET  /api/employees/{id}",
+        "GET  /api/tasks/{id}",
         "POST /api/tasks",
         "PATCH /api/tasks/{id}/status"
     }

@@ -1,5 +1,12 @@
 <div class="page-container">
-  <a routerLink="/employees" class="back-link">← Back to Employees</a>
+  <div class="top-nav-row">
+    <a routerLink="/employees" class="back-link">← Back to Employees</a>
+    @if (detail) {
+      <button type="button" class="btn btn-outline jump-btn" (click)="scrollToAssignForm()">
+        + Assign Task ↓
+      </button>
+    }
+  </div>
 
   @if (loading) {
     <div class="card loading-box">
@@ -14,8 +21,8 @@
   } @else if (detail) {
     <div class="card profile-card">
       <div class="profile-main">
-        <div class="profile-avatar">{{ detail.employee.avatarInitials }}</div>
-        <div>
+        <div class="profile-avatar" aria-hidden="true">{{ detail.employee.avatarInitials }}</div>
+        <div class="profile-info">
           <div class="name-row">
             <h1>{{ detail.employee.name }}</h1>
             <span class="badge" [class]="detail.employee.status === 'Active' ? 'badge-active' : 'badge-leave'">
@@ -53,8 +60,21 @@
       <section class="card tasks-card">
         <h2>Assigned Tasks ({{ detail.tasks.length }})</h2>
 
+        @if (statusError) {
+          <div class="alert-error" role="alert" style="margin-bottom: 14px;">
+            <span>{{ statusError }}</span>
+            <button type="button" class="btn btn-outline" (click)="statusError = ''">Dismiss</button>
+          </div>
+        }
+
+        @if (statusFeedback) {
+          <div class="alert-success" role="status" style="margin-bottom: 14px;">
+            {{ statusFeedback }}
+          </div>
+        }
+
         @if (detail.tasks.length === 0) {
-          <p class="empty-msg">No tasks assigned yet. Add one from the form on the right.</p>
+          <p class="empty-msg">No tasks assigned yet. Add one from the assignment form.</p>
         } @else {
           <div class="task-list">
             @for (task of detail.tasks; track task.id) {
@@ -80,9 +100,10 @@
                   <div class="status-control">
                     <label [for]="'status-' + task.id">Update Status:</label>
                     <select
+                      #statusSelect
                       [id]="'status-' + task.id"
-                      [ngModel]="task.status"
-                      (ngModelChange)="onStatusChange(task.id, $event)"
+                      [value]="task.status"
+                      (change)="onStatusChange(task, $any(statusSelect.value), statusSelect)"
                       [disabled]="updatingTaskId === task.id"
                     >
                       <option value="Pending">Pending</option>
@@ -97,12 +118,16 @@
         }
       </section>
 
-      <section class="card form-card">
+      <section id="assign-task-form" class="card form-card">
         <h2>Assign New Task</h2>
-        <p class="form-sub">Creates a new task via <code>POST /api/tasks</code></p>
+        <p class="form-sub">Add a new assignment for this team member</p>
 
         @if (taskFormError) {
-          <div class="alert-error" style="margin-bottom: 12px;">{{ taskFormError }}</div>
+          <div class="alert-error" role="alert" style="margin-bottom: 12px;">{{ taskFormError }}</div>
+        }
+
+        @if (taskFormSuccess) {
+          <div class="alert-success" role="status" style="margin-bottom: 12px;">{{ taskFormSuccess }}</div>
         }
 
         <form (ngSubmit)="addTask()" class="task-form">

@@ -10,16 +10,28 @@ namespace EmployeeTaskPortal.Api.Controllers;
 [RequireToken]
 public class TasksController(PortalDataService dataService) : ControllerBase
 {
+    [HttpGet("{id:int}")]
+    public ActionResult<TaskItem> GetTaskById(int id)
+    {
+        var task = dataService.GetTaskById(id);
+        if (task is null)
+        {
+            return NotFound(new { message = $"Task with ID {id} was not found." });
+        }
+
+        return Ok(task);
+    }
+
     [HttpPost]
     public ActionResult<TaskItem> CreateTask([FromBody] CreateTaskRequest request)
     {
-        var created = dataService.CreateTask(request);
+        var (created, error) = dataService.CreateTask(request);
         if (created is null)
         {
-            return BadRequest(new { message = "Valid EmployeeId and Task Title are required." });
+            return BadRequest(new { message = error ?? "Valid EmployeeId and Task Title are required." });
         }
 
-        return CreatedAtAction(nameof(CreateTask), new { id = created.Id }, created);
+        return CreatedAtAction(nameof(GetTaskById), new { id = created.Id }, created);
     }
 
     [HttpPatch("{id:int}/status")]

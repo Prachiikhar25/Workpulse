@@ -2,8 +2,11 @@
   <div class="page-header">
     <div>
       <h1>Employee Directory</h1>
-      <p class="subtitle">Search or filter team members and click any profile to view or assign tasks</p>
+      <p class="subtitle">Search or filter team members and open any profile to view or assign tasks</p>
     </div>
+    @if (!loading && !errorMessage) {
+      <span class="result-count">Showing {{ employees.length }} {{ employees.length === 1 ? 'member' : 'members' }}</span>
+    }
   </div>
 
   <div class="card filter-bar">
@@ -12,10 +15,16 @@
       [(ngModel)]="searchTerm"
       (keyup.enter)="fetchEmployees()"
       placeholder="Search by name, role, email, or city..."
+      aria-label="Search employees by name, role, email, or city"
       class="search-input"
     />
 
-    <select [(ngModel)]="selectedDepartment" (change)="fetchEmployees()" class="dept-select">
+    <select
+      [(ngModel)]="selectedDepartment"
+      (change)="fetchEmployees()"
+      aria-label="Filter by department"
+      class="dept-select"
+    >
       @for (dept of departments; track dept) {
         <option [value]="dept">{{ dept === 'All' ? 'All Departments' : dept }}</option>
       }
@@ -30,7 +39,7 @@
   @if (loading) {
     <div class="card loading-box">
       <div class="spinner"></div>
-      Loading employees from API...
+      Loading employees...
     </div>
   } @else if (errorMessage) {
     <div class="alert-error">
@@ -47,9 +56,9 @@
       @for (emp of employees; track emp.id) {
         <div class="card emp-card">
           <div class="emp-top">
-            <div class="avatar">{{ emp.avatarInitials }}</div>
+            <div class="avatar" aria-hidden="true">{{ emp.avatarInitials }}</div>
             <div class="emp-title-wrap">
-              <h3>{{ emp.name }}</h3>
+              <h2>{{ emp.name }}</h2>
               <span class="emp-role">{{ emp.role }}</span>
             </div>
             <span class="badge" [class]="emp.status === 'Active' ? 'badge-active' : 'badge-leave'">
@@ -64,7 +73,11 @@
           </div>
 
           <div class="emp-footer">
-            <a [routerLink]="['/employees', emp.id]" class="btn btn-outline full-btn">
+            <a
+              [routerLink]="['/employees', emp.id]"
+              [attr.aria-label]="'View profile and tasks for ' + emp.name"
+              class="btn btn-outline full-btn"
+            >
               View Profile & Tasks →
             </a>
           </div>

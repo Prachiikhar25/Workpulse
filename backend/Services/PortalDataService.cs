@@ -235,14 +235,36 @@ public class PortalDataService
         }
     }
 
-    public TaskItem? CreateTask(CreateTaskRequest request)
+    public TaskItem? GetTaskById(int id)
+    {
+        lock (_lock)
+        {
+            return _tasks.FirstOrDefault(t => t.Id == id);
+        }
+    }
+
+    public (TaskItem? Task, string? Error) CreateTask(CreateTaskRequest request)
     {
         lock (_lock)
         {
             var employee = _employees.FirstOrDefault(e => e.Id == request.EmployeeId);
             if (employee is null || string.IsNullOrWhiteSpace(request.Title))
             {
-                return null;
+                return (null, "Valid EmployeeId and Task Title are required.");
+            }
+
+            string dueDate;
+            if (string.IsNullOrWhiteSpace(request.DueDate))
+            {
+                dueDate = DateOnly.FromDateTime(DateTime.UtcNow.AddDays(5)).ToString("yyyy-MM-dd");
+            }
+            else if (DateOnly.TryParseExact(request.DueDate.Trim(), "yyyy-MM-dd", out var parsedDate))
+            {
+                dueDate = parsedDate.ToString("yyyy-MM-dd");
+            }
+            else
+            {
+                return (null, "DueDate must be a valid date in YYYY-MM-DD format.");
             }
 
             var validPriorities = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "Low", "Medium", "High" };
@@ -257,13 +279,11 @@ public class PortalDataService
                 Description = request.Description?.Trim() ?? string.Empty,
                 Priority = char.ToUpper(priority[0]) + priority[1..].ToLower(),
                 Status = "Pending",
-                DueDate = string.IsNullOrWhiteSpace(request.DueDate)
-                    ? DateTime.UtcNow.AddDays(5).ToString("yyyy-MM-dd")
-                    : request.DueDate.Trim()
+                DueDate = dueDate
             };
 
             _tasks.Add(newTask);
-            return newTask;
+            return (newTask, null);
         }
     }
 

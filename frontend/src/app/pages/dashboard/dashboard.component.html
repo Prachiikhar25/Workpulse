@@ -6,7 +6,7 @@
       } @else {
         <h1>Operations Dashboard</h1>
       }
-      <p class="subtitle">Live team capacity and task progress fetched from .NET Web API</p>
+      <p class="subtitle">Team capacity and task progress overview</p>
     </div>
     <a routerLink="/employees" class="btn btn-primary">View All Employees</a>
   </div>
@@ -42,7 +42,7 @@
       </div>
 
       <div class="card kpi-card">
-        <span class="kpi-label">Active / Pending</span>
+        <span class="kpi-label">Open Tasks</span>
         <span class="kpi-value text-warning">{{ summary.inProgressTasks + summary.pendingTasks }}</span>
         <span class="kpi-sub">{{ summary.inProgressTasks }} in progress · {{ summary.pendingTasks }} pending</span>
       </div>
